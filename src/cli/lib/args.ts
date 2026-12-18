@@ -3,7 +3,7 @@ import type { CliEnvironment, ParsedArgs } from './types';
 import { DEFAULT_ENVIRONMENT } from './config';
 import { CliError, EXIT_ARGS, fail, failArgs } from './errors';
 
-const BOOLEAN_VALUE_OPTIONS = new Set(['dry-run']);
+const BOOLEAN_VALUE_OPTIONS = new Set(['dry-run', 'read-aloud']);
 
 export function parseArgs(argv: string[]): ParsedArgs {
   const options: Record<string, string> = {};

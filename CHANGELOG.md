@@ -3,6 +3,13 @@
 The complete pre-open-source 1.x package history is preserved in
 [`docs/RELEASE_NOTES_1X.md`](docs/RELEASE_NOTES_1X.md).
 
+## 4.0.0 — 2026-12-18
+
+- Create an observation or voice interview on one page. Start or pause widget invitations explicitly.
+- Create and revoke private Chrome recording links for individual participants.
+- Read the six-file manifest, including separate participant and assistant audio. Download original files for your agent.
+- Breaking change. Replace study scripts, intake and init workflows with `interview create`. Removed Evidence, Findings, issue tracker integrations, knowledge actions, import and processing commands. Existing recordings remain accessible.
+
 ## 3.1.0 — 2026-09-09
 
 ### Exact interview artifact downloads

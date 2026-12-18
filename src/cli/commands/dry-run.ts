@@ -56,9 +56,7 @@ async function resolveDryRunArguments(
 ): Promise<Record<string, string>> {
   const [projectPositional, ...resourcePositionals] = definition.positionals;
   if (projectPositional?.name === 'projectRef' && !projectPositional.required) {
-    const resourceArgCount = command === 'interview upload-video' && (parsed.options.audio || parsed.options.video)
-      ? 0
-      : resourcePositionals.length;
+    const resourceArgCount = resourcePositionals.length;
     const resolved = await consumeProjectRef(parsed, parseEnvironment(parsed), {
       resourceArgCount,
       commandLabel: command,

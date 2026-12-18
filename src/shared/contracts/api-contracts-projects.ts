@@ -2,8 +2,6 @@ import * as Api from '../api-types';
 import {
   ApiProjectDetailResponseSchema,
   ApiProjectMutationResponseSchema,
-  ApiProjectCoverageGapsResponseSchema,
-  ApiProjectSignalHealthResponseSchema,
   ApiProjectsListResponseSchema,
   ApiSuccessResponseSchema,
   ApiWidgetInstallationVerificationReportSchema,
@@ -42,18 +40,6 @@ export const projectsApiContracts = {
     path: '/api/orgs/:orgHandle/projects/:projectHandle',
     pathParams: ['orgHandle', 'projectHandle'],
     response: ApiSuccessResponseSchema,
-  }),
-  projectSignalHealth: defineContract({
-    method: 'GET',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/signal-health',
-    pathParams: ['orgHandle', 'projectHandle'],
-    response: ApiProjectSignalHealthResponseSchema,
-  }),
-  projectCoverageGaps: defineContract({
-    method: 'GET',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/coverage-gaps',
-    pathParams: ['orgHandle', 'projectHandle'],
-    response: ApiProjectCoverageGapsResponseSchema,
   }),
   projectWidgetInstallationVerify: defineContract({
     method: 'POST',

@@ -1,5 +1,5 @@
 import type { ParsedArgs } from '../lib/types';
-import { WORK_EFFORT_ESTIMATES } from '../../shared/task-effort';
+import { invitationInput } from '../lib/invitation-input';
 import { parseEnvironment, UnknownFlagsError } from '../lib/args';
 import { failArgs } from '../lib/errors';
 import { COMMAND_REGISTRY, type RegistryLeaf, type RegistryOptionRef } from './command-registry';
@@ -74,107 +74,43 @@ type OptionMetadata = Omit<CliOption, 'name' | 'required'>;
 
 const OPTION_CATALOG: Record<string, OptionMetadata> = {
   "access": { description: "Project access scope.", type: 'enum', values: ["all", "selected"] },
-  "activate": { description: "Activate the created resource.", type: 'boolean' },
-  "all": { description: "Include all records, including dismissed records where applicable.", type: 'boolean' },
-  "allowed-origins": { description: "Comma-separated list of allowed widget origins.", type: 'string' },
-  "audio": { description: "Path to a local audio recording file.", type: 'string' },
-  "audio-content-type": { description: "MIME type for the separate audio upload.", type: 'string' },
-  "branch": { description: "Default Git branch.", type: 'string' },
   "base-url": { description: "Override the UserTold app origin.", type: 'string' },
-  "brand-color": { description: "Brand color hex value.", type: 'string' },
-  "consent-text": { description: "Consent checkbox text shown to participants.", type: 'string' },
-  "content-type": { description: "MIME type for a local upload.", type: 'string' },
-  "cents": { description: "Prepaid balance amount in cents.", type: 'integer' },
-  "data": { description: "Request body as JSON or @file.", type: 'json' },
   "description": { description: "Description text.", type: 'string' },
-  "dismissed": { description: "Show only dismissed records.", type: 'boolean' },
   "download": { description: "Stream the selected artifact to a local file.", type: 'boolean' },
-  "disqualified-message": { description: "Message shown to disqualified participants.", type: 'string' },
   "dry-run": { description: "Preview a command without executing it.", type: 'boolean' },
-  "effort": { description: "Effort estimate: xs, s, m, l, or xl.", type: 'enum', values: [...WORK_EFFORT_ESTIMATES] },
   "email": { description: "Participant or recipient email address.", type: 'string' },
   "env": { description: "Select the UserTold environment.", type: 'enum', values: ["production","stage","local"], default: "production" },
-  "events": { description: "Path to a session events file for added context.", type: 'string' },
-  "external": { description: "Include reconciliation against the external billing provider.", type: 'boolean' },
-  "evidence": { description: "Comma-separated Evidence references.", type: 'string' },
   "format": { description: "Output format. Use \"json\" for structured output.", type: 'enum', values: ["json"] },
-  "goals": { description: "Study goals JSON or @file.", type: 'json' },
-  "grant-id": { description: "Idempotency key for the credit grant.", type: 'string' },
   "handle": { description: "URL-friendly handle.", type: 'string' },
-  "header": { description: "HTTP header in key:value form (repeatable).", type: 'string' },
   "help": { description: "Show help for the selected command.", type: 'boolean', aliases: ["h"] },
-  "intake": { description: "Intake handle to attach to the study.", type: 'string' },
-  "installation-id": { description: "GitHub App installation ID.", type: 'string' },
-  "interval": { description: "Polling interval in seconds.", type: 'integer' },
-  "interview": { description: "Interview ID filter.", type: 'string' },
   "json": { description: "Output structured JSON.", type: 'boolean' },
   "key": { description: "Configuration key, API key, or project key.", type: 'string' },
   "limit": { description: "Maximum number of results to return.", type: 'integer' },
   "local": { description: "Shortcut for --env local.", type: 'boolean' },
-  "max-participants": { description: "Maximum number of participants.", type: 'integer' },
-  "min-confidence": { description: "Minimum evidence confidence (0-1).", type: 'number' },
-  "min-priority": { description: "Minimum Finding priority.", type: 'integer' },
-  "mode": { description: "Interview mode.", type: 'string' },
+  "mode": { description: "Observe the task or add a voice introduction and debrief.", type: 'enum', values: ['observation','voice'], default: 'observation' },
+  "website": { description: "Exact HTTPS page without query or fragment.", type: 'string' },
+  "task": { description: "Task for the participant, up to 300 characters.", type: 'string' },
+  "read-aloud": { description: "Read the task aloud before observation.", type: 'boolean' },
+  "external-ref": { description: "Stable key for retrying the same invitation.", type: 'string' },
   "name": { description: "Name.", type: 'string' },
-  "no-auth": { description: "Do not inject a bearer token.", type: 'boolean' },
   "no-browser": { description: "Print the login URL instead of opening a browser.", type: 'boolean' },
-  "no-validate": { description: "Accepted for compatibility; config writes do not run live validation.", type: 'boolean' },
   "no-verify": { description: "Skip server-side token verification.", type: 'boolean' },
   "offset": { description: "Number of results to skip.", type: 'integer' },
-  "openai-key": { description: "OpenAI API key for commands that accept an explicit provider key.", type: 'string' },
   "org": { description: "Organization handle.", type: 'string' },
   "output": { description: "Output file path.", type: 'string' },
-  "page-url": { description: "Example value for the {{page_url}} variable.", type: 'string' },
   "port": { description: "Local OAuth callback port.", type: 'integer' },
-  "priority": { description: "Priority value.", type: 'integer' },
   "projects": { description: "Comma-separated project IDs for selected access.", type: 'string' },
-  "processing-status": { description: "Filter by processing status.", type: 'enum', values: ["failed","done"] },
-  "provider": { description: "Delivery provider.", type: 'enum', values: ["auto","github","linear"] },
-  "query": { description: "Example question for a knowledge action test.", type: 'string' },
-  "questions": { description: "Questions JSON or @file.", type: 'json' },
   "raw": { description: "Print raw output.", type: 'boolean' },
-  "reason": { description: "Reason text.", type: 'string' },
-  "repo": { description: "GitHub repository URL.", type: 'string' },
-  "return-to": { description: "App-relative path to return to after connecting.", type: 'string' },
   "role": { description: "Organization role.", type: 'enum', values: ["owner", "admin", "member"] },
-  "script": { description: "Study script JSON or @file.", type: 'json' },
-  "search": { description: "Search text.", type: 'string' },
-  "session": { description: "Interview session ID.", type: 'string' },
-  "section": { description: "Guide section.", type: 'string' },
-  "site-hostname": { description: "Example value for the {{site_hostname}} variable.", type: 'string' },
-  "status": { description: "Status filter or value.", type: 'string' },
-  "study": { description: "Study handle.", type: 'string' },
-  "study-context": { description: "Study context JSON or @file for extraction.", type: 'json' },
-  "invitation": { description: "Canonical Study Invitation JSON or @file. direct_link provisions a revocable recruitment_url; null/omitted uses the built-in launcher.", type: 'json' },
-  "language": { description: "Normalized widget language for placement preview. Defaults to en.", type: 'string' },
-  "path": { description: "HTTP pathname for placement preview, for example /docs/setup.", type: 'string' },
-  "visibility": { description: "Study Visibility v1 JSON or @file. null/omitted inherits enabled placement on all pages and supported languages; enabled:false opts out.", type: 'json' },
-  "study-title": { description: "Title for the bootstrapped study.", type: 'string' },
-  "summary": { description: "Summary text.", type: 'string' },
-  "target-surface": { description: "Area filter.", type: 'enum', values: ["product_under_test","usertold_widget_interview","interviewer_conductor_behavior","ambiguous_needs_review","all"] },
-  "team-id": { description: "Linear team ID.", type: 'string' },
-  "text": { description: "Annotation text.", type: 'string' },
-  "thank-you-message": { description: "Message shown after a completed intake.", type: 'string' },
-  "timeline": { description: "Path to a session timeline file for added context.", type: 'string' },
-  "timeout": { description: "Timeout in seconds.", type: 'integer' },
-  "title": { description: "Title.", type: 'string' },
   "token": { description: "Access token.", type: 'string' },
-  "type": { description: "Type filter or value.", type: 'string' },
   "url": { description: "Exact public HTTPS page for the widget installation preflight.", type: 'string' },
   "value": { description: "Configuration value.", type: 'string' },
-  "verbose": { description: "Print verbose progress output.", type: 'boolean' },
-  "video": { description: "Path to a local video recording paired with --audio.", type: 'string' },
-  "video-content-type": { description: "MIME type for the separate video upload.", type: 'string' },
   "wait": { description: "Wait for background processing to finish.", type: 'boolean' },
-  "welcome-message": { description: "Welcome message shown to participants.", type: 'string' },
-  "finding": { description: "Finding reference filter.", type: 'string' },
-  "yes": { description: "Skip prompts and run non-interactively.", type: 'boolean' },
 };
 
 const GLOBAL_OPTION_NAMES = ['env', 'json', 'format', 'local', 'dry-run', 'help'] as const;
 const COMMAND_ORDER = [
-  'auth', 'organization', 'project', 'study', 'intake', 'interview', 'evidence', 'findings',
-  'settings', 'knowledge', 'integration', 'billing', 'export', 'init', 'completions',
+  'auth', 'organization', 'project', 'interview', 'settings', 'billing', 'export', 'completions',
 ] as const;
 const GLOBAL_OPTIONS: CliOption[] = GLOBAL_OPTION_NAMES.map(name => ({
   name,
@@ -244,7 +180,7 @@ export function buildCommandSurface(): CommandSurface {
   return {
     version: CLI_VERSION,
     usage: 'usertold <group> <subcommand> [options]',
-    description: 'UserTold CLI for agentic user research workflows.',
+    description: 'Record website interviews with consent. Download video, audio and transcripts.',
     globalOptions: GLOBAL_OPTIONS,
     commands,
   };
@@ -311,7 +247,7 @@ export function validateCommandInput(commandName: string, subcommandName: string
   if (unknown.length > 0) throw new UnknownFlagsError(unknown);
 
   for (const option of definition.options) {
-    if (!option.required || (commandName === 'init' && option.name === 'name')) continue;
+    if (!option.required) continue;
     const values = [option.name, ...(option.aliases ?? [])].map(name => parsed.options[name]);
     if (!values.some(value => value && value !== 'true')) {
       failArgs(`Missing required option: --${option.name}`);
@@ -337,16 +273,6 @@ export function validateCommandInput(commandName: string, subcommandName: string
 
 const DRY_RUN_REQUIRED_OPTION_GROUPS: Record<string, string[]> = {
   'project update': ['name', 'handle', 'description'],
-  'interview update': ['status', 'summary'],
-  'findings update': ['title', 'description', 'status', 'effort', 'priority'],
-  'intake update': [
-    'title', 'description', 'status', 'welcome-message', 'thank-you-message',
-    'disqualified-message', 'brand-color', 'consent-text', 'max-participants',
-  ],
-  'study update': [
-    'title', 'handle', 'description', 'status', 'goals', 'script',
-    'invitation', 'visibility', 'intake', 'allowed-origins',
-  ],
 };
 
 export function validateDryRunInput(commandName: string, subcommandName: string | undefined, parsed: ParsedArgs): void {
@@ -377,9 +303,7 @@ export function validateDryRunInput(commandName: string, subcommandName: string 
   }
 
   const commandPath = [commandName, subcommandName].filter(Boolean).join(' ');
-  if (commandPath === 'interview upload-video' && parsed.options.video && !parsed.options.audio) {
-    failArgs('--video is only supported together with --audio. For a single video upload, pass the video path as <file>.');
-  }
+  if (commandPath === 'interview create' || commandPath === 'interview link') invitationInput(parsed);
   const requiredGroup = DRY_RUN_REQUIRED_OPTION_GROUPS[commandPath];
   if (requiredGroup && !requiredGroup.some(name => parsed.options[name] !== undefined)) {
     failArgs(`No update fields provided. Use ${requiredGroup.map(name => `--${name}`).join(', ')}.`);
@@ -391,11 +315,7 @@ export function validateDryRunInput(commandName: string, subcommandName: string 
 }
 
 const COMMAND_NOTES: Record<string, string> = {
-  knowledge: `knowledge apply accepts a JSON object with name, when_to_use, method, url, headers, optional body, and optional response_path.
-URL and JSON string values may use {{query}}, {{page_url}}, and {{site_hostname}}.`,
   export: 'Export media manifests contain signed download URLs that expire after 7 days.',
-  init: `Runs interactively in a TTY. Pass --yes to accept defaults in automation.
-UserTold's platform key runs first interviews when no project key is set.`,
 };
 
 export function renderRootHelp(): string {

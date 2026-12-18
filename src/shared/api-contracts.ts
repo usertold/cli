@@ -2,14 +2,10 @@ import { type z } from 'zod';
 export * from './contracts/api-contracts-common';
 import { billingApiContracts } from './contracts/api-contracts-billing';
 import { dataExportApiContracts } from './contracts/api-contracts-data-exports';
-import { overviewApiContracts } from './contracts/api-contracts-overview';
 import { projectsApiContracts } from './contracts/api-contracts-projects';
-import { intakesApiContracts } from './contracts/api-contracts-intakes';
 import { sessionsApiContracts } from './contracts/api-contracts-sessions';
 import { settingsApiContracts } from './contracts/api-contracts-settings';
-import { signalsApiContracts } from './contracts/api-contracts-signals';
 import { studiesApiContracts } from './contracts/api-contracts-studies';
-import { findingsApiContracts } from './contracts/api-contracts-findings';
 import { userApiContracts } from './contracts/api-contracts-user';
 
 export const dashboardApiContracts = {
@@ -17,11 +13,7 @@ export const dashboardApiContracts = {
   ...dataExportApiContracts,
   ...projectsApiContracts,
   ...sessionsApiContracts,
-  ...signalsApiContracts,
-  ...findingsApiContracts,
-  ...intakesApiContracts,
   ...studiesApiContracts,
-  ...overviewApiContracts,
   ...settingsApiContracts,
   ...billingApiContracts,
 } as const;

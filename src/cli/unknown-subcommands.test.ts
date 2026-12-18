@@ -45,7 +45,7 @@ test('top-level unknown command prints root help and actionable error', async ()
 
 test('unknown commands in json mode include recovery metadata', async () => {
   const cwd = process.cwd();
-  const result = await runCli(['evidence', 'definitely-not-a-subcommand', '--json'], cwd);
+  const result = await runCli(['interview', 'definitely-not-a-subcommand', '--json'], cwd);
 
   assert.equal(result.code, 1);
   assert.equal(result.stdout.trim(), '');
@@ -53,7 +53,7 @@ test('unknown commands in json mode include recovery metadata', async () => {
     error: { code: string; hint: string; validCommands: string[] };
   };
   assert.equal(payload.error.code, 'ERROR');
-  assert.match(payload.error.hint, /usertold evidence --help --json/);
+  assert.match(payload.error.hint, /usertold interview --help --json/);
   assert.ok(payload.error.validCommands.includes('list'));
 });
 

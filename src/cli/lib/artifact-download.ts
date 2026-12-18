@@ -159,6 +159,7 @@ export function defaultArtifactFilename(kind: InterviewArtifactKind, mimeType: s
   if (kind === 'transcript_text') return 'interview-transcript.txt';
   if (kind === 'transcript_vtt') return 'interview-transcript.vtt';
   if (kind === 'events') return 'interview-events.jsonl';
+  if (kind === 'assistant_audio') return `interview-assistant-audio.${extensionForMimeType(mimeType, 'webm')}`;
   return kind === 'screen'
     ? `interview-screen.${extensionForMimeType(mimeType, 'webm')}`
     : `interview-audio.${extensionForMimeType(mimeType, 'webm')}`;

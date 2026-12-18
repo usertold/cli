@@ -4,6 +4,10 @@ import { presentExternalProjectStudyRefs } from '../../shared/external-reference
 const SENSITIVE_OUTPUT_KEYS = new Set([
   'secret_key',
   'wrapped_dek',
+  'github_repo_url',
+  'github_installation_id',
+  'linear_team_id',
+  'linear_team_name',
   'settings_json',
 ]);
 
@@ -20,23 +24,9 @@ export function isJsonOutput(parsed: ParsedArgs): boolean {
   return false;
 }
 
-// Some API families still respond with internal nouns (sessions/signals);
-// the CLI surface speaks the loop vocabulary, so re-key the top-level
-// collection/entity keys before they reach the user. Nested fields stay on the
-// API contract.
 export const VOCAB_OUTPUT_KEYS: Record<string, string> = {
   sessions: 'interviews',
   session: 'interview',
-  signals: 'evidence',
-  signal: 'evidence',
-  // Composed planning collections (project overview, etc.).
-  recent_sessions: 'recent_interviews',
-  recent_signals: 'recent_evidence',
-  top_tasks: 'top_findings',
-  top_signals: 'top_evidence',
-  signal_counts: 'evidence_counts',
-  task_counts: 'finding_counts',
-  session_counts: 'interview_counts',
 };
 
 export function remapVocabTopLevelKeys(data: unknown): unknown {
