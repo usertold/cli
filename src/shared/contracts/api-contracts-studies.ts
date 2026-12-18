@@ -1,80 +1,48 @@
-import * as Api from '../api-types';
-import {
-  ApiStudiesListResponseSchema,
-  ApiStudyDeleteConflictResponseSchema,
-  ApiStudyCreateConflictResponseSchema,
-  ApiStudyPlacementPreviewResponseSchema,
-  ApiStudyReviewScriptResponseSchema,
-  ApiStudyPatchConflictResponseSchema,
-  ApiStudyResponseSchema,
-  ApiStudyUpdateResponseSchema,
-  ApiSuccessResponseSchema,
-} from '../schemas';
+import { z } from 'zod';
 import { defineContract } from './api-contracts-common';
 
+const widget = '/api/orgs/:orgHandle/projects/:projectHandle/studies';
+const chrome = '/api/orgs/:orgHandle/projects/:projectHandle/recording-invitations';
+const project = ['orgHandle', 'projectHandle'] as const;
+const invitation = z.object({ handle: z.string(), title: z.string(), status: z.string() });
+
 export const studiesApiContracts = {
-  studyPlacementPreview: defineContract({
-    method: 'POST',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/studies/resolve-preview',
-    pathParams: ['orgHandle', 'projectHandle'],
-    body: Api.ApiStudyPlacementPreviewRequestSchema,
-    response: ApiStudyPlacementPreviewResponseSchema,
-  }),
   studiesList: defineContract({
-    method: 'GET',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/studies',
-    pathParams: ['orgHandle', 'projectHandle'],
-    response: ApiStudiesListResponseSchema,
+    method: 'GET', path: widget, pathParams: project,
+    response: z.object({ studies: z.array(invitation) }),
   }),
   studyCreate: defineContract({
-    method: 'POST',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/studies',
-    pathParams: ['orgHandle', 'projectHandle'],
-    body: Api.ApiStudyCreateRequestSchema,
-    response: ApiStudyResponseSchema,
-    responses: {
-      409: {
-        description: 'Study handle conflict or concurrent managed Intake linking change',
-        schema: ApiStudyCreateConflictResponseSchema,
-      },
-    },
-  }),
-  studyGet: defineContract({
-    method: 'GET',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/studies/:studyHandle',
-    pathParams: ['orgHandle', 'projectHandle', 'studyHandle'],
-    response: ApiStudyResponseSchema,
+    method: 'POST', path: widget, pathParams: project,
+    body: z.object({
+      interview: z.object({
+        format: z.enum(['voice', 'observation']),
+        task: z.string().min(1).max(300),
+        website: z.string().url(),
+        readAloud: z.boolean().optional(),
+      }),
+    }),
+    response: z.object({ study: invitation }),
   }),
   studyPatch: defineContract({
-    method: 'PATCH',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/studies/:studyHandle',
-    pathParams: ['orgHandle', 'projectHandle', 'studyHandle'],
-    body: Api.ApiStudyPatchRequestSchema,
-    response: ApiStudyUpdateResponseSchema,
-    responses: {
-      409: {
-        description: 'Study update conflicts with project widget placement or concurrent configuration',
-        schema: ApiStudyPatchConflictResponseSchema,
-      },
-    },
+    method: 'PATCH', path: `${widget}/:studyHandle`, pathParams: [...project, 'studyHandle'],
+    body: z.object({ status: z.enum(['active', 'paused']) }),
+    response: z.object({ study: invitation, warning: z.string().optional() }),
   }),
-  studyDelete: defineContract({
-    method: 'DELETE',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/studies/:studyHandle',
-    pathParams: ['orgHandle', 'projectHandle', 'studyHandle'],
-    response: ApiSuccessResponseSchema,
-    responses: {
-      409: {
-        description: 'The Study is active or changed concurrently before deletion',
-        schema: ApiStudyDeleteConflictResponseSchema,
-      },
-    },
+  recorderInvitationCreate: defineContract({
+    method: 'POST', path: chrome, pathParams: project,
+    body: z.object({
+      plan: z.object({
+        version: z.literal(1),
+        title: z.string().max(160),
+        targetUrl: z.string().url(),
+        steps: z.array(z.object({ instruction: z.string() })).length(1),
+      }),
+      externalRef: z.string().optional(),
+    }),
+    response: z.object({ id: z.string(), launchUrl: z.string(), expiresAt: z.string() }),
   }),
-  studyReviewScript: defineContract({
-    method: 'POST',
-    path: '/api/orgs/:orgHandle/projects/:projectHandle/studies/:studyHandle/review-script',
-    pathParams: ['orgHandle', 'projectHandle', 'studyHandle'],
-    body: Api.ApiStudyReviewScriptRequestSchema,
-    response: ApiStudyReviewScriptResponseSchema,
+  recorderInvitationRevoke: defineContract({
+    method: 'DELETE', path: `${chrome}/:invitationId`, pathParams: [...project, 'invitationId'],
+    response: z.object({ revoked: z.boolean() }),
   }),
 } as const;

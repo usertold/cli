@@ -1,69 +1,49 @@
-# UserTold CLI command guide
+# UserTold recording commands
 
-The CLI follows the same product vocabulary as the UserTold dashboard:
-**Organization**, **Project**, **Study**, **Interview**, **Evidence**, and
-**Finding**. Findings responses use that vocabulary directly. Older internal
-nouns remain only in API families that have not yet moved to the current response
-format, where the CLI remaps deliberate top-level output keys.
+Start with `usertold auth login`. Select a project once or pass its reference to each command. Append `--dry-run` to preview a command without sending a request. Use `--json` for scripts.
 
-## Research-to-triage workflow
+## Website widget
 
-The customer workflow crosses six deliberate phases:
+```bash
+usertold project create acme --name Lessons --handle lessons
+usertold project use acme/lessons
+usertold project snippet
+usertold project verify-widget-installation --url https://example.com/lesson
+usertold interview create --website https://example.com/lesson --task "Finish the daily lesson" --read-aloud
+usertold interview invitations
+usertold interview start daily-lesson
+usertold interview pause daily-lesson
+```
 
-1. Create or select a Project, install its widget once, and verify the intended page.
-2. Create a draft Study, review its script, configure placement, then explicitly activate it and resolve the winner.
-3. Follow completed Interviews through processing and inspect transcript, timeline, and capture limitations.
-4. Review extracted Evidence, including counter-evidence and coverage gaps.
-5. Review server-suggested draft Findings or deliberately create one from selected unlinked Evidence.
-6. Mark a verified Finding `ready`, then explicitly send it to the configured product-triage provider.
+Use the exact HTTPS page without a query string or fragment. Install the snippet before starting a draft. Replace `daily-lesson` with the handle returned by `create`. Starting the invitation lets visitors choose whether to participate. Pausing stops new invitations while current participants finish.
 
-The service owns Interview processing, Evidence extraction, and draft Finding
-suggestions. The CLI transports and presents those records; it does not embed the
-private extraction or prioritization engine.
+Observation is the default. The task appears as text and can be read aloud once. For a voice introduction, independent work and a voice debrief, use `--mode voice` instead of `--read-aloud`.
 
-Finding lifecycle values accepted by `findings list --status` and
-`findings update --status` are `backlog`, `ready`, `in_progress`, `done`, and
-`wont_fix`. `ready` means reviewed and not yet sent. The canonical API represents
-these as separate research and delivery states, but the CLI retains this compact
-public lifecycle for 3.0.0.
+## Chrome link
 
-`findings push` omits provider selection by default so the service can use the
-Project's dashboard configuration. `--provider auto` is equivalent; `github` and
-`linear` explicitly override the configured selection.
+```bash
+usertold interview link --website https://example.com/lesson --task "Try a daily lesson" --external-ref lesson-invite-1
+usertold interview revoke invite_123
+```
 
-## Manage the customer workspace
+Send the private launch URL to one participant. Chrome links support observation with a written task. Reuse an external reference only when retrying the same invitation. Revoke a link using its invitation ID.
 
-The CLI provides the operations needed to manage a customer workspace without
-relying on undocumented endpoints:
+## Files for you or your agent
 
-- authentication, identity, Terms acceptance, and short-lived browser sessions;
-- organization creation, participant roles, Project access, and invitations;
-- complete Project, Study, Intake, Interview, Evidence, and Finding lifecycle commands;
-- documented Project settings and the typed knowledge action;
-- GitHub App installation selection, repository selection, health, diagnostics,
-  and disconnect; Linear connection status, team selection, and disconnect;
-- billing inspection, account export, bootstrapping, and shell completions.
+```bash
+usertold interview list acme/lessons --limit 10 --json
+usertold interview artifacts int_123 --json
+usertold interview screen int_123
+usertold interview audio int_123
+usertold interview artifact int_123 assistant_audio --download
+usertold interview artifact int_123 transcript_vtt --download --output lesson.vtt
+usertold interview transcript int_123 --raw
+```
 
-Use `interview artifacts` to see which transcript, audio, screen-recording, and
-source-event files are ready and get temporary download URLs for them. Available
-formats are TXT and VTT for transcripts, the captured media format for recordings,
-and JSONL for source events. Links expire after five minutes. `interview artifact
---download` and the audio and screen shortcuts save directly to an atomic local
-file without forwarding the CLI bearer token. Source event files are saved
-unchanged; the public CLI does not interpret their contents.
+The manifest lists `screen`, `audio`, `assistant_audio`, `transcript_text`, `transcript_vtt` and `events`. Unavailable tracks have no download URL. Audio may be embedded in the video. The transcript command can display messages when a text file is unavailable. Use `--raw` for the stored text.
 
-GitHub and Linear authorization must pass through the provider's browser consent
-screen. The CLI prints the correct connection URL and can mint a short-lived
-Playwright storage-state file with `auth browser-session`; all configuration and
-verification after provider consent remains available from the CLI.
+A single `artifact` command prints a temporary signed URL unless you specify `--download`. Protect links and files as private participant data. Downloads stream to a temporary file and verify the expected size before creating the destination. Existing files are never overwritten.
 
-## Private operator boundary
+## Account and project controls
 
-The npm package does not contain service-wide administration, arbitrary HTTP
-passthrough, local evidence extraction or model prompts, interview forensics,
-forced interview termination, raw event inspection, bulk Study repair, or media
-pipeline repair. Those commands can affect infrastructure or bypass normal
-customer workflows and remain in UserTold's private operator repository.
-
-The executable's `usertold --help --json` output is the machine-readable source
-of truth for the installed version.
+Use `organization` to manage access, `settings` for retention and provider keys, `billing` for usage, `export` for account data, and `completions` for shell completion. Run `usertold --help` for the full list.

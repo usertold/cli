@@ -5,17 +5,10 @@ import { CliError, EXIT_ARGS, EXIT_AUTH, EXIT_NOT_FOUND } from './lib/errors';
 import { handleAuthCommand } from './commands/auth';
 import { handleProjectCommand } from './commands/project';
 import { handleSessionCommand } from './commands/session';
-import { handleSignalCommand } from './commands/signal';
-import { handleFindingCommand } from './commands/task';
-import { handleScreenerCommand } from './commands/screener';
-import { handleStudyCommand } from './commands/study';
 import { handleBillingCommand } from './commands/billing';
 import { handleDataExportCommand } from './commands/data-export';
-import { handleKnowledgeCommand } from './commands/config';
 import { handleOrganizationCommand } from './commands/organization';
 import { handleSettingsCommand } from './commands/settings';
-import { handleIntegrationCommand } from './commands/integration';
-import { handleInitCommand } from './commands/init';
 import { buildHelpPayload, findCommand, findCommandLeaf, renderCommandHelp, renderRootHelp, validateCommandInput, validateDryRunInput } from './commands/help-manifest';
 import { handleCompletionsCommand } from './commands/completions';
 import { printDryRunPlan } from './commands/dry-run';
@@ -175,34 +168,6 @@ async function dispatch(command: string, argv: string[]): Promise<void> {
       return;
     }
 
-    case 'evidence': {
-      const [subcommand, ...rest] = argv;
-      const parsed = parseArgs(rest);
-      await handleSignalCommand(subcommand, parsed);
-      return;
-    }
-
-    case 'findings': {
-      const [subcommand, ...rest] = argv;
-      const parsed = parseArgs(rest);
-      await handleFindingCommand(subcommand, parsed);
-      return;
-    }
-
-    case 'intake': {
-      const [subcommand, ...rest] = argv;
-      const parsed = parseArgs(rest);
-      await handleScreenerCommand(subcommand, parsed);
-      return;
-    }
-
-    case 'study': {
-      const [subcommand, ...rest] = argv;
-      const parsed = parseArgs(rest);
-      await handleStudyCommand(subcommand, parsed);
-      return;
-    }
-
     case 'billing': {
       const [subcommand, ...rest] = argv;
       const parsed = parseArgs(rest);
@@ -217,13 +182,6 @@ async function dispatch(command: string, argv: string[]): Promise<void> {
       return;
     }
 
-    case 'knowledge': {
-      const [subcommand, ...rest] = argv;
-      const parsed = parseArgs(rest);
-      await handleKnowledgeCommand(subcommand, parsed);
-      return;
-    }
-
     case 'organization': {
       const [subcommand, ...rest] = argv;
       await handleOrganizationCommand(subcommand, parseArgs(rest));
@@ -233,18 +191,6 @@ async function dispatch(command: string, argv: string[]): Promise<void> {
     case 'settings': {
       const [subcommand, ...rest] = argv;
       await handleSettingsCommand(subcommand, parseArgs(rest));
-      return;
-    }
-
-    case 'integration': {
-      const [subcommand, ...rest] = argv;
-      await handleIntegrationCommand(subcommand, parseArgs(rest));
-      return;
-    }
-
-    case 'init': {
-      const parsed = parseArgs(argv);
-      await handleInitCommand(parsed);
       return;
     }
 

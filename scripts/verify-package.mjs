@@ -55,31 +55,16 @@ try {
     throw new Error(`Packed CLI JSON help version ${rootHelp.version} differs from package ${manifest.version}`);
   }
   const commandNames = rootHelp.commands.map(command => command.name);
-  if (!commandNames.includes('findings') || commandNames.includes('work')) {
-    throw new Error('Packed CLI must expose findings without a work alias');
+  for (const removed of ['work', 'findings', 'study', 'intake', 'knowledge', 'integration', 'evidence', 'init']) {
+    if (commandNames.includes(removed)) throw new Error(`Unexpected legacy group: ${removed}`);
   }
-
-  const findingsHelp = JSON.parse(execFileSync(executable, ['findings', '--help', '--json'], { encoding: 'utf8' }));
-  const findingSubcommands = Object.keys(findingsHelp.subcommands);
-  const expectedFindingSubcommands = [
-    'list', 'get', 'create', 'create-from-evidence', 'update', 'delete', 'push', 'push-status',
-  ];
-  if (JSON.stringify(findingSubcommands) !== JSON.stringify(expectedFindingSubcommands)) {
-    throw new Error(`Packed CLI findings subcommands differ: ${findingSubcommands.join(', ')}`);
-  }
-  const findingStatuses = findingsHelp.subcommands.update.options
-    .find(option => option.name === 'status')?.values;
-  if (JSON.stringify(findingStatuses) !== JSON.stringify(['backlog', 'ready', 'in_progress', 'done', 'wont_fix'])) {
-    throw new Error('Packed CLI Findings help is missing its public lifecycle values');
-  }
-  const providerHelp = findingsHelp.subcommands.push.options.find(option => option.name === 'provider');
-  if (!providerHelp?.description.includes('dashboard-configured selection')) {
-    throw new Error('Packed CLI Findings help does not explain default provider selection');
-  }
-
-  const findingsListHelp = execFileSync(executable, ['findings', 'list', '--help'], { encoding: 'utf8' });
-  if (!findingsListHelp.includes('usertold findings list') || findingsListHelp.includes('usertold work list')) {
-    throw new Error('Packed CLI Findings help does not match the registered command');
+  const interview = JSON.parse(execFileSync(executable, ['interview', '--help', '--json'], { encoding: 'utf8' }));
+  const names = Object.keys(interview.subcommands);
+  const expected = ['create', 'invitations', 'start', 'pause', 'link', 'revoke', 'list', 'transcript', 'artifacts', 'artifact', 'screen', 'audio'];
+  if (JSON.stringify(names) !== JSON.stringify(expected)) throw new Error(`Unexpected commands: ${names.join(', ')}`);
+  const help = execFileSync(executable, ['interview', 'create', '--help'], { encoding: 'utf8' });
+  if (!help.includes('--mode <observation|voice>') || !help.includes('--read-aloud')) {
+    throw new Error('Missing interview options in packed CLI');
   }
 
   console.log(`Verified and smoke-tested ${filename}: ${entries.length} files`);

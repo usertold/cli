@@ -15,10 +15,6 @@ type DryRunCase = {
 
 const UPDATE_OPTION_SAMPLES: Record<string, string[]> = {
   'project update': ['--name', 'Planned name'],
-  'interview update': ['--summary', 'Planned summary'],
-  'findings update': ['--title', 'Planned title'],
-  'intake update': ['--title', 'Planned title'],
-  'study update': ['--title', 'Planned title'],
 };
 
 function registeredDryRunCases(): DryRunCase[] {
@@ -48,6 +44,7 @@ function invocation(testCase: DryRunCase): string[] {
   });
   const requiredOptions = testCase.definition.options.flatMap((option) => {
     if (!option.required) return [];
+    if (option.name === 'website') return ['--website', 'https://example.com'];
     if (option.type === 'boolean') return [`--${option.name}`];
     if (option.type === 'integer' || option.type === 'number') return [`--${option.name}`, '1'];
     if (option.type === 'json') return [`--${option.name}`, '{}'];
@@ -80,7 +77,7 @@ function runCli(args: string[], env: NodeJS.ProcessEnv): Promise<{ code: number 
 
 test('every registered dry-run command exits before remote or local mutation', async () => {
   const testCases = registeredDryRunCases();
-  assert.equal(testCases.length, 119);
+  assert.equal(testCases.length, 55);
 
   const requests: string[] = [];
   const server = createServer((req, res) => {
@@ -142,24 +139,24 @@ test('dry-run resolves default-project resource arguments like normal execution'
   };
 
   try {
-    const result = await runCli(['findings', 'delete', 'tsk_1', '--dry-run', '--json'], env);
+    const result = await runCli(['interview', 'revoke', 'invite_1', '--dry-run', '--json'], env);
     assert.equal(result.code, 0, result.stderr);
     const plan = JSON.parse(result.stdout) as { arguments: Record<string, string> };
-    assert.deepEqual(plan.arguments, { projectRef: 'acme/checkout', findingRef: 'tsk_1' });
+    assert.deepEqual(plan.arguments, { projectRef: 'acme/checkout', invitationId: 'invite_1' });
 
     const separateMedia = await runCli([
-      'interview', 'upload-video', '--audio', 'audio.wav', '--dry-run', '--json',
+      'interview', 'link', '--website', 'https://example.com', '--task', 'Learn', '--dry-run', '--json',
     ], env);
     assert.equal(separateMedia.code, 0, separateMedia.stderr);
     const mediaPlan = JSON.parse(separateMedia.stdout) as { arguments: Record<string, string> };
     assert.deepEqual(mediaPlan.arguments, { projectRef: 'acme/checkout' });
 
     const beforePositionals = await runCli([
-      'study', 'update', '--dry-run', 'acme/checkout', 'std_1', '--title', 'X', '--json',
+      'interview', 'start', '--dry-run', 'acme/checkout', 'daily-lesson', '--json',
     ], env);
     assert.equal(beforePositionals.code, 0, beforePositionals.stderr);
     const studyPlan = JSON.parse(beforePositionals.stdout) as { arguments: Record<string, string> };
-    assert.deepEqual(studyPlan.arguments, { projectRef: 'acme/checkout', studyRef: 'std_1' });
+    assert.deepEqual(studyPlan.arguments, { projectRef: 'acme/checkout', handle: 'daily-lesson' });
     assert.deepEqual(requests, []);
   } finally {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
@@ -174,15 +171,15 @@ test('dry-run rejects invalid registered option values before producing a plan',
     USERTOLD_API_KEY: 'test-token',
   };
   const result = await runCli([
-    'findings', 'push', 'acme/checkout', 'tsk_1', '--provider', 'typo', '--dry-run', '--json',
+    'interview', 'create', 'acme/checkout', '--website', 'https://example.com', '--task', 'Learn', '--mode', 'typo', '--dry-run', '--json',
   ], env);
   assert.equal(result.code, 2);
   assert.equal(result.stdout, '');
   const error = JSON.parse(result.stderr) as { error: { message: string } };
-  assert.match(error.error.message, /Invalid value "typo" for --provider/);
+  assert.match(error.error.message, /Invalid value "typo" for --mode/);
 
   const emptyUpdate = await runCli([
-    'study', 'update', 'acme/checkout', 'study-1', '--dry-run', '--json',
+    'project', 'update', 'acme/checkout', '--dry-run', '--json',
   ], env);
   assert.equal(emptyUpdate.code, 2);
   assert.equal(emptyUpdate.stdout, '');

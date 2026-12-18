@@ -2,7 +2,7 @@ const CANONICAL_WIDGET_EMBED_ORIGIN = 'https://usertold.ai';
 const CANONICAL_WIDGET_ASSET_ORIGIN = 'https://assets.usertold.ai';
 const LEGACY_PRODUCTION_APP_ORIGIN = 'https://app.usertold.ai';
 
-export const PROJECT_WIDGET_EMBED_GUIDANCE = "Install this Project script once across the site. Visibility selects one active Study for the current pathname and widget language; that Study's Invitation defines the launcher. One Project can contain many active Studies.";
+export const PROJECT_WIDGET_EMBED_GUIDANCE = "Install this script once. Start a widget invitation to show it on the selected page. Recording begins with consent.";
 
 export interface ProjectWidgetEmbedDetails {
   snippet: string;

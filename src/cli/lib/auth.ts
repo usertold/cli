@@ -550,22 +550,22 @@ function getSuccessPage(): string {
     </div>
     <p class="completion-title">You're all set</p>
     <h1 class="manifest">
-      <span>Real users.</span>
-      <span class="manifest-accent">Grounded Findings.</span>
-      <span>Shipped change.</span>
+      <span>Your website.</span>
+      <span class="manifest-accent">Real visitors.</span>
+      <span>Recorded interviews.</span>
     </h1>
-    <ol class="loop" aria-label="UserTold research loop">
+    <ol class="loop" aria-label="Record a website interview">
       <li class="loop-item">
-        <strong class="loop-title">Listen.</strong>
-        <span class="loop-detail">Real voices</span>
+        <strong class="loop-title">Invite.</strong>
+        <span class="loop-detail">One simple task</span>
       </li>
       <li class="loop-item">
-        <strong class="loop-title">Prove.</strong>
-        <span class="loop-detail">Linked evidence</span>
+        <strong class="loop-title">Record.</strong>
+        <span class="loop-detail">With consent</span>
       </li>
       <li class="loop-item">
-        <strong class="loop-title">Move.</strong>
-        <span class="loop-detail">Ship · learn · repeat</span>
+        <strong class="loop-title">Watch.</strong>
+        <span class="loop-detail">Video and audio</span>
       </li>
     </ol>
     <p class="manifest-footer">Back to your terminal <span class="manifest-arrow" aria-hidden="true">→</span></p>

@@ -14,7 +14,6 @@ import { requireCanonicalProjectRef } from '../lib/project-ref';
 import { saveCurrentProjectRef } from '../lib/config';
 import { consumeProjectRef, requireCurrentProjectRef, resolveDefaultOrgHandle, resolveProjectRefWithDefaults } from '../lib/project-defaults';
 import { buildProjectWidgetEmbedDetails, resolveWidgetEmbedOriginForEnvironment, type ProjectWidgetEmbedDetails } from '../../shared/widget-embed';
-import { handleOverviewCommand } from './overview';
 import { printCommandHelp } from './help-manifest';
 import type {
   ApiWidgetInstallationCheck,
@@ -217,58 +216,11 @@ export async function handleProjectCommand(subcommand: string | undefined, parse
       const { projectRef } = await consumeProjectRef(parsed, env, { resourceArgCount: 0, commandLabel: 'project status' });
       const { orgHandle, projectHandle } = requireCanonicalProjectRef(projectRef, '<projectRef>');
 
-      // Parallel fetch of project, settings, overview
-      const [projectData, settingsData, overviewData] = await Promise.all([
-        requestContractJson('projectGet', {
-          env,
-          pathParams: { orgHandle, projectHandle },
-        }),
-        requestContractJson('settingsGet', {
-          env,
-          pathParams: { orgHandle, projectHandle },
-        }),
-        requestContractJson('overview', {
-          env,
-          pathParams: { orgHandle, projectHandle },
-        }),
-      ]);
-
-      const project = projectData.project;
-      const settings = settingsData.settings;
-      const overview = overviewData;
-
-      const githubConnected = !!project?.github_repo_url;
-      const openaiConfigured = !!settings?.openai_api_key;
-      const sessions = overview?.sessions as Record<string, unknown> | undefined;
-      const signals = overview?.signals as Record<string, unknown> | undefined;
-      const sessionCount = (sessions?.total as number) ?? 0;
-      const signalCount = (signals?.total as number) ?? 0;
-
-      const status = {
-        project_ref: projectRef,
-        name: project?.name,
-        github_connected: githubConnected,
-        github_repo: project?.github_repo_url ?? null,
-        openai_key_configured: openaiConfigured,
-        interview_count: sessionCount,
-        evidence_count: signalCount,
-        ready: openaiConfigured && sessionCount >= 0,
-      };
-
-      if (isJsonOutput(parsed)) {
-        console.log(JSON.stringify(status, null, 2));
-      } else {
-        console.log(`Project: ${status.name} (${projectRef})`);
-        console.log(`OpenAI key: ${status.openai_key_configured ? 'configured' : 'not set'}`);
-        console.log(`GitHub: ${githubConnected ? `connected (${project?.github_repo_url})` : 'not connected'}`);
-        console.log(`Interviews: ${sessionCount}`);
-        console.log(`Evidence: ${signalCount}`);
-      }
-      return;
-    }
-
-    case 'overview': {
-      await handleOverviewCommand(parsed);
+      const { project } = await requestContractJson('projectGet', {
+        env,
+        pathParams: { orgHandle, projectHandle },
+      });
+      printOutput({ project_ref: projectRef, name: project.name, widget_key_available: !!project.public_key }, parsed);
       return;
     }
 

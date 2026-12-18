@@ -47,6 +47,7 @@ function manifest(baseUrl: string): InterviewArtifactManifest {
       artifact('transcript_text', 'text/plain; charset=utf-8', Buffer.from('Exact participant words.')),
       artifact('transcript_vtt', 'text/vtt; charset=utf-8', Buffer.from('WEBVTT\n')),
       artifact('audio', 'audio/mp4', Buffer.from('audio!')),
+      artifact('assistant_audio', 'audio/mp4', Buffer.from('voice!')),
       artifact('screen', 'video/mp4', Buffer.from('screen!')),
       artifact('events', 'application/x-ndjson', Buffer.from('{"type":"source"}\n')),
     ],
@@ -60,6 +61,7 @@ test('artifact commands expose signed links and download exact bytes without for
     transcript_text: Buffer.from('Exact participant words.'),
     transcript_vtt: Buffer.from('WEBVTT\n'),
     audio: Buffer.from('audio!'),
+    assistant_audio: Buffer.from('voice!'),
     screen: Buffer.from('screen!'),
     events: Buffer.from('{"type":"source"}\n'),
   };
@@ -109,22 +111,14 @@ test('artifact commands expose signed links and download exact bytes without for
     assert.equal(listed.code, 0, listed.stderr);
     assert.deepEqual(JSON.parse(listed.stdout), currentManifest);
 
-    const media = await runCli(['interview', 'media', 'acme/checkout', 'int_1', '--json'], env);
-    assert.equal(media.code, 0, media.stderr);
-    assert.equal(JSON.parse(media.stdout).audio.downloadUrl, `${baseUrl}/downloads/audio`);
-    assert.deepEqual({
-      available: JSON.parse(media.stdout).audio.available,
-      merged: JSON.parse(media.stdout).audio.merged,
-      chunk_backed: JSON.parse(media.stdout).audio.chunk_backed,
-      source: JSON.parse(media.stdout).audio.source,
-      url: JSON.parse(media.stdout).audio.url,
-    }, {
-      available: true,
-      merged: true,
-      chunk_backed: false,
-      source: 'merged',
-      url: `${baseUrl}/downloads/audio`,
-    });
+    for (const kind of ['assistant_audio', 'screen']) {
+      const file = path.join(directory, kind + '.mp4');
+      const command = kind === 'screen' ? ['screen', 'acme/checkout', 'int_1'] : ['artifact', 'acme/checkout', 'int_1', kind, '--download'];
+      const download = await runCli(['interview', ...command, '--output', file, '--json'], env);
+      assert.equal(download.code, 0, download.stderr);
+      assert.equal(JSON.parse(download.stdout).kind, kind);
+      assert.deepEqual(await readFile(file), bodies[kind]);
+    }
 
     const urlOnly = await runCli(['interview', 'artifact', 'acme/checkout', 'int_1', 'events'], env);
     assert.equal(urlOnly.code, 0, urlOnly.stderr);
@@ -164,7 +158,7 @@ test('artifact commands expose signed links and download exact bytes without for
     const unavailable = await runCli(['interview', 'artifact', 'acme/checkout', 'int_1', 'screen'], env);
     assert.equal(unavailable.code, 1);
     assert.match(unavailable.stderr, /Artifact screen is interrupted/);
-    assert.deepEqual(directAuthorizations, [undefined, undefined, undefined, undefined]);
+    assert.deepEqual(directAuthorizations, Array(6).fill(undefined));
   } finally {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     await rm(directory, { recursive: true, force: true });

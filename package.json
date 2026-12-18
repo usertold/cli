@@ -1,7 +1,7 @@
 {
   "name": "usertold",
-  "version": "3.1.0",
-  "description": "Review source-linked interview Evidence and synthesize it into Findings from your terminal or coding agent.",
+  "version": "4.0.0",
+  "description": "Record website interviews and download video, audio and transcripts for your agent.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
@@ -46,7 +46,7 @@
   "keywords": [
     "user-research",
     "interviews",
-    "evidence",
+    "screen-recording",
     "product",
     "cli",
     "agent"

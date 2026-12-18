@@ -246,7 +246,7 @@ test('project snippet/status return expected data and update enforces at-least-o
     assert.equal(snippetPayload.study_ref_required, false);
     assert.equal(
       snippetPayload.guidance,
-      "Install this Project script once across the site. Visibility selects one active Study for the current pathname and widget language; that Study's Invitation defines the launcher. One Project can contain many active Studies.",
+      "Install this script once. Start a widget invitation to show it on the selected page. Recording begins with consent.",
     );
     assert.equal(
       snippetPayload.snippet,
@@ -254,10 +254,10 @@ test('project snippet/status return expected data and update enforces at-least-o
     );
     const humanSnippet = formatProjectSnippetHumanOutput(snippetPayload);
     assert.match(humanSnippet, /<script async .*data-project-key="ut_pub_demo"><\/script>/);
-    assert.match(humanSnippet, /Install this Project script once across the site\./);
-    assert.match(humanSnippet, /Visibility selects one active Study/);
-    assert.match(humanSnippet, /that Study's Invitation defines the launcher/);
-    assert.match(humanSnippet, /One Project can contain many active Studies/);
+    assert.match(humanSnippet, /Install this script once\./);
+    assert.match(humanSnippet, /Start a widget invitation/);
+    assert.match(humanSnippet, /Recording begins with consent/);
+    assert.match(humanSnippet, /on the selected page/);
 
     const rejectedStudyRef = await runCli([
       'project',
@@ -273,17 +273,9 @@ test('project snippet/status return expected data and update enforces at-least-o
     assert.equal(status.code, 0, status.stderr);
     const payload = JSON.parse(status.stdout) as {
       project_ref: string;
-      github_connected: boolean;
-      interview_count: number;
-      evidence_count: number;
-      openai_key_configured: boolean;
+      widget_key_available: boolean;
     };
-    assert.equal(payload.project_ref, 'acme/checkout');
-    assert.equal('project_id' in payload, false);
-    assert.equal(payload.github_connected, true);
-    assert.equal(payload.interview_count, 11);
-    assert.equal(payload.evidence_count, 25);
-    assert.equal(payload.openai_key_configured, true);
+    assert.deepEqual(payload, { project_ref: 'acme/checkout', name: 'Demo', widget_key_available: true });
 
     const list = await runCli(['project', 'list', 'acme', '--env', 'stage', '--json'], env);
     assert.equal(list.code, 0, list.stderr);
@@ -591,7 +583,8 @@ test('project use stores current project and project-scoped commands can omit pr
 
     const status = await runCli(['project', 'status', '--env', 'stage', '--json'], env);
     assert.equal(status.code, 0, status.stderr);
-    assert.ok(requests.some((r) => r.method === 'GET' && r.url === '/api/orgs/acme/projects/checkout/overview'));
+    assert.equal(JSON.parse(status.stdout).widget_key_available, true);
+    assert.ok(!requests.some(r => r.url.includes('overview')));
 
     const verification = await runCli([
       'project',

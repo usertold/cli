@@ -2,6 +2,7 @@ export const INTERVIEW_ARTIFACT_KINDS = [
   'transcript_text',
   'transcript_vtt',
   'audio',
+  'assistant_audio',
   'screen',
   'events',
 ] as const;

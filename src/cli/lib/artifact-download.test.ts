@@ -105,6 +105,7 @@ test('artifact selection reports explicit availability and MIME-derived extensio
   };
   assert.throws(() => requireAvailableArtifact(manifest, 'audio'), /Artifact audio is processing/);
   assert.equal(defaultArtifactFilename('audio', 'audio/mpeg'), 'interview-audio.mp3');
+  assert.equal(defaultArtifactFilename('assistant_audio', 'audio/mp4'), 'interview-assistant-audio.m4a');
   assert.equal(defaultArtifactFilename('screen', 'video/mp4'), 'interview-screen.mp4');
   assert.equal(defaultArtifactFilename('events', 'application/x-ndjson'), 'interview-events.jsonl');
 });
@@ -116,6 +117,7 @@ test('manifest validation rejects unsafe links, duplicate kinds, and incomplete 
       { ...availableAudio, kind: 'transcript_text', mimeType: 'text/plain' },
       { ...availableAudio, kind: 'transcript_vtt', mimeType: 'text/vtt' },
       availableAudio,
+      { ...availableAudio, kind: 'assistant_audio' },
       { ...availableAudio, kind: 'screen', mimeType: 'video/mp4' },
       { ...availableAudio, kind: 'events', mimeType: 'application/x-ndjson' },
     ],
