@@ -5,6 +5,8 @@ import {
   ApiProcessingStatusSchema,
   ApiSessionDetailResponseSchema,
   ApiSessionMutationResponseSchema,
+  ApiSessionPublicationRequestSchema,
+  ApiSessionPublicationResponseSchema,
   ApiSessionReprocessResponseSchema,
   ApiSessionUploadVideoResponseSchema,
   ApiMediaUploadInitiateResponseSchema,
@@ -90,6 +92,13 @@ export const sessionsApiContracts = {
     pathParams: ['orgHandle', 'projectHandle', 'sessionId'],
     body: Api.ApiSessionPatchRequestSchema,
     response: ApiSessionMutationResponseSchema,
+  }),
+  sessionPublicationPut: defineContract({
+    method: 'PUT',
+    path: '/api/orgs/:orgHandle/projects/:projectHandle/sessions/:sessionId/publication',
+    pathParams: ['orgHandle', 'projectHandle', 'sessionId'],
+    body: ApiSessionPublicationRequestSchema,
+    response: ApiSessionPublicationResponseSchema,
   }),
   sessionDelete: defineContract({
     method: 'DELETE',

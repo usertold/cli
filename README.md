@@ -48,6 +48,10 @@ usertold interview enriched-timeline int_123
 usertold interview artifacts int_123
 usertold evidence list --interview int_123
 
+# Make an interview public at its own page, or private again (project owner only)
+usertold interview publish int_123
+usertold interview unpublish int_123
+
 # Print a temporary download URL, or save the original file to disk
 usertold interview artifact int_123 transcript_text
 usertold interview artifact int_123 transcript_vtt --download

@@ -3,6 +3,12 @@
 The complete pre-open-source 1.x package history is preserved in
 [`docs/RELEASE_NOTES_1X.md`](docs/RELEASE_NOTES_1X.md).
 
+## 3.2.0 — 2026-12-21
+
+### Public interviews
+
+- Added `interview publish` and `interview unpublish`. A public interview opens to anyone at its own page, read-only, without the participant's email. Only the project owner can change it.
+
 ## 3.1.0 — 2026-09-09
 
 ### Exact interview artifact downloads

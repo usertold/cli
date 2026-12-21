@@ -52,6 +52,11 @@ and JSONL for source events. Links expire after five minutes. `interview artifac
 file without forwarding the CLI bearer token. Source event files are saved
 unchanged; the public CLI does not interpret their contents.
 
+Use `interview publish` to make one interview public: anyone with its link can
+watch it, read-only, without the participant's email. `interview unpublish` makes
+it private again. Only the project owner can do either, and only for an interview
+whose participant agreed to it.
+
 GitHub and Linear authorization must pass through the provider's browser consent
 screen. The CLI prints the correct connection URL and can mint a short-lived
 Playwright storage-state file with `auth browser-session`; all configuration and

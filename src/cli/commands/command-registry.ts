@@ -750,6 +750,51 @@ export const COMMAND_REGISTRY: Record<string, RegistryCommand> =
         "operation": "write",
         "auth": "required"
       },
+      "publish": {
+        "summary": "Make an interview public: anyone with its link can watch it, read-only. Project owner only.",
+        "positionals": [
+          {
+            "name": "projectRef",
+            "required": false,
+            "description": "Canonical org/project ref, for example acme/checkout. Falls back to the current project set via `usertold project use`."
+          },
+          {
+            "name": "interviewId",
+            "required": true,
+            "description": "Interview ID."
+          }
+        ],
+        "options": [],
+        "requiredOptions": [],
+        "examples": [
+          "usertold interview publish acme/checkout int_123",
+          "usertold interview publish int_123 --json"
+        ],
+        "operation": "write",
+        "auth": "required"
+      },
+      "unpublish": {
+        "summary": "Make a public interview private again.",
+        "positionals": [
+          {
+            "name": "projectRef",
+            "required": false,
+            "description": "Canonical org/project ref, for example acme/checkout. Falls back to the current project set via `usertold project use`."
+          },
+          {
+            "name": "interviewId",
+            "required": true,
+            "description": "Interview ID."
+          }
+        ],
+        "options": [],
+        "requiredOptions": [],
+        "examples": [
+          "usertold interview unpublish acme/checkout int_123"
+        ],
+        "operation": "write",
+        "auth": "required"
+      },
       "watch": {
         "summary": "Watch processing progress.",
         "positionals": [
