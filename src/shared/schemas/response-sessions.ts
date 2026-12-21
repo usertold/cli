@@ -182,6 +182,17 @@ export const ApiSessionMutationResponseSchema = z.object({
 }).meta({ id: 'ApiSessionMutationResponse' });
 export type ApiSessionMutationResponse = z.infer<typeof ApiSessionMutationResponseSchema>;
 
+/** Whether a recording is public, and the page anyone can watch it on. */
+export const ApiSessionPublicationResponseSchema = z.object({
+  public_at: z.string().nullable(),
+  public_url: z.string(),
+}).meta({ id: 'ApiSessionPublicationResponse' });
+export type ApiSessionPublicationResponse = z.infer<typeof ApiSessionPublicationResponseSchema>;
+
+export const ApiSessionPublicationRequestSchema = z.object({
+  public: z.boolean(),
+});
+
 export const ApiSessionUploadVideoResponseSchema = z.object({
   session: ApiSessionSchema,
   queued: z.boolean(),

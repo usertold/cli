@@ -17,6 +17,7 @@ import {
   requestProjectContractText,
 } from '../lib/contract-api';
 import { isJsonOutput, printOutput, remapVocabTopLevelKeys } from '../lib/output';
+import { resolveBaseUrl } from '../lib/config';
 import { consumeProjectRef } from '../lib/project-defaults';
 import type { ApiProcessingStatus, ApiSessionDetailResponse, ApiSessionEvent } from '../../shared/api-types';
 import { normalizeSessionProcessingFilter } from '../../shared/processing-status';
@@ -793,6 +794,28 @@ export async function handleSessionCommand(subcommand: string | undefined, parse
         pathParams: { sessionId },
       });
       printOutput(data, parsed);
+      return;
+    }
+
+    // ── Public page ───────────────────────────────────────────────────────
+    case 'publish':
+    case 'unpublish': {
+      const { projectRef: projectId, args } = await consumeProjectRef(parsed, env, { resourceArgCount: 1, commandLabel: `interview ${subcommand}` });
+      const sessionId = args[0];
+      const data = await requestProjectContractJson('sessionPublicationPut', {
+        env,
+        projectRef: projectId,
+        pathParams: { sessionId },
+        body: { public: subcommand === 'publish' },
+      });
+      const publicUrl = `${resolveBaseUrl(env)}${data.public_url}`;
+      if (isJsonOutput(parsed)) {
+        console.log(JSON.stringify({ interviewId: sessionId, public: data.public_at !== null, publicAt: data.public_at, publicUrl }, null, 2));
+      } else if (data.public_at) {
+        console.log(`Public: ${publicUrl}`);
+      } else {
+        console.log(`Private: ${sessionId}`);
+      }
       return;
     }
 
